@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>中科驭空低空资源规划管理平台 · 监控</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#01060f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#dff4ff}
+  #viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{width:1600px;height:900px;position:relative;overflow:hidden;transform-origin:center center;
+    background:radial-gradient(1200px 800px at 50% 30%,#0d4474 0%,#082a4c 38%,#041527 70%,#01070f 100%)}
+  .bar{position:absolute;top:0;left:0;right:0;height:74px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 48px;background:linear-gradient(180deg,rgba(3,16,30,.94),rgba(5,25,45,.6));
+    border-bottom:1px solid rgba(110,210,255,.2)}
+  .bar h1{font-size:18px;letter-spacing:2px;font-weight:600}
+  .bar .r{display:flex;align-items:center;gap:16px;font-size:12px;color:#9fcde8}
+  .back{height:32px;padding:0 16px;border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;
+    color:#dff7ff;background:linear-gradient(180deg,#3a92d2,#1b5f9c);border:1px solid rgba(170,235,255,.75)}
+  .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:700px;padding:56px 60px;
+    text-align:center;border-radius:8px;background:linear-gradient(160deg,rgba(13,50,82,.8),rgba(5,24,42,.86));
+    border:1px solid rgba(120,220,255,.3);box-shadow:0 30px 80px rgba(0,8,20,.6),0 0 40px rgba(79,216,255,.12)}
+  .tag{font-size:12px;letter-spacing:5px;color:#69b8de}
+  .box h2{margin-top:18px;font-size:40px;letter-spacing:6px;
+    background:linear-gradient(180deg,#fff,#b7efff 58%,#4aa8d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .box p{margin-top:22px;font-size:14px;line-height:2;color:#96bdd6}
+  .note{margin-top:30px;padding-top:22px;border-top:1px solid rgba(120,220,255,.16);
+    font-size:12px;color:#7099b3;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="viewport"><div class="stage" id="stage">
+  <div class="bar">
+    <h1>中科驭空低空资源规划管理平台</h1>
+    <div class="r"><span>黄紫莹</span><button class="back" onclick="location.href='portal.html'">返回门户</button></div>
+  </div>
+  <div class="box">
+    <div class="tag">YUKONG PLATFORM · MONITOR</div>
+    <h2>监控首页</h2>
+    <p>已从门户「低空航路网」进入监控模块<br>凭账号映射票据自动登录，无需二次认证</p>
+    <div class="note">此页为原型跳转演示占位页；正式上线时替换为驭空平台实际监控页地址。</div>
+  </div>
+</div></div>
+<script>
+  function fit(){ document.getElementById('stage').style.transform='scale('+Math.min(innerWidth/1600,innerHeight/900)+')'; }
+  addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
