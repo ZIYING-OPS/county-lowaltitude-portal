@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>低空服务综合管理平台 · 门户首页</title>
+<style>
+  :root{
+    --cyan:#4fd8ff;
+    --text:#dff4ff;
+    --text-2:#8fb6d4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#01060f;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--text);-webkit-font-smoothing:antialiased}
+  #viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{width:1600px;height:900px;position:relative;overflow:hidden;
+    background:radial-gradient(1200px 760px at 50% 30%, #0d4474 0%, #082a4c 36%, #041527 68%, #01070f 100%);
+    transform-origin:center center}
+
+  /* ---- 背景 ---- */
+  .bg-grid{position:absolute;left:-20%;right:-20%;bottom:-16%;height:56%;
+    background-image:linear-gradient(rgba(90,190,255,.12) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(90,190,255,.12) 1px,transparent 1px);
+    background-size:64px 64px;transform:perspective(720px) rotateX(70deg);
+    -webkit-mask-image:radial-gradient(closest-side at 50% 40%,#000 12%,transparent 76%);
+            mask-image:radial-gradient(closest-side at 50% 40%,#000 12%,transparent 76%);opacity:.7}
+  .bg-glow{position:absolute;left:50%;top:300px;width:1300px;height:560px;transform:translate(-50%,-50%);
+    background:radial-gradient(closest-side,rgba(46,168,255,.2),rgba(20,90,160,.06) 56%,transparent 78%);filter:blur(8px)}
+  .bg-vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 96% at 50% 42%,transparent 46%,rgba(0,4,10,.82) 100%)}
+  .particles{position:absolute;inset:0;opacity:.6}
+  .particles i{position:absolute;width:2px;height:2px;border-radius:50%;background:#9fe9ff;
+    box-shadow:0 0 7px 1px rgba(120,220,255,.6);animation:twinkle 6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.8}}
+
+  /* ---- 顶栏 ---- */
+  .topbar{position:absolute;top:0;left:0;right:0;height:74px;z-index:30;
+    background:linear-gradient(180deg,rgba(3,16,30,.92),rgba(5,25,45,.55));
+    border-bottom:1px solid rgba(110,210,255,.16)}
+  .topbar::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+    width:520px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    box-shadow:0 0 16px rgba(79,216,255,.65)}
+  .brand{position:absolute;left:48px;top:0;height:74px;display:flex;align-items:center;gap:14px}
+  .logo{height:30px;width:auto;filter:drop-shadow(0 0 8px rgba(79,216,255,.45))}
+  .brand .co{font-size:16px;font-weight:600;letter-spacing:2px;color:#e4f8ff;white-space:nowrap}
+  .brand .sep{width:1px;height:22px;background:linear-gradient(180deg,transparent,rgba(140,215,255,.5),transparent)}
+  .brand .name{font-size:13px;letter-spacing:1.4px;color:#9fcde8;white-space:nowrap}
+  .tools{position:absolute;right:48px;top:0;height:74px;display:flex;align-items:center}
+  .user{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;
+    height:34px;padding:0 8px 0 16px;border-radius:4px;
+    background:linear-gradient(180deg,rgba(18,62,98,.95),rgba(8,34,58,.95));
+    border:1px solid rgba(110,190,235,.35);box-shadow:inset 0 1px 0 rgba(180,240,255,.12)}
+  .user .name{font-size:13px;color:#eaf8ff;letter-spacing:1px}
+  .user .caret{position:relative;width:20px;height:20px;border-radius:2px;
+    border:1px solid rgba(120,200,240,.35);background:rgba(5,26,44,.7)}
+  .user .caret::after{content:"";position:absolute;left:50%;top:50%;margin-left:-4px;margin-top:-3px;
+    border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #9fd4ee;
+    transition:transform .2s}
+  .user.open .caret::after{transform:rotate(180deg) translateY(3px)}
+  .menu{position:absolute;right:0;top:42px;width:150px;padding:6px;border-radius:4px;
+    background:linear-gradient(180deg,rgba(10,38,64,.98),rgba(6,22,38,.98));
+    border:1px solid rgba(96,190,235,.3);box-shadow:0 18px 40px rgba(0,6,16,.7);
+    opacity:0;visibility:hidden;transform:translateY(-6px);transition:.18s}
+  .user.open .menu{opacity:1;visibility:visible;transform:none}
+  .menu a{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:3px;
+    font-size:12.5px;color:#a9cee4;text-decoration:none;transition:.15s}
+  .menu a:hover{background:rgba(79,216,255,.12);color:#e6faff}
+
+  /* ---- 标题区 ---- */
+  .hero-title{position:absolute;left:50%;top:102px;transform:translateX(-50%);text-align:center;z-index:12}
+  .hero-title h1{font-size:43px;font-weight:700;letter-spacing:8px;line-height:1.15;
+    background:linear-gradient(180deg,#ffffff,#b7efff 56%,#4aa8d8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 34px rgba(79,190,255,.26)}
+  .hero-title .tagline{margin-top:12px;font-size:13px;letter-spacing:3px;color:#8fbdd9;
+    text-shadow:0 0 12px rgba(79,216,255,.25)}
+
+  /* ---- 城市剪影 ---- */
+  .skyline{position:absolute;left:50%;top:255px;transform:translateX(-50%);width:900px;height:220px;
+    z-index:4;opacity:.92;pointer-events:none}
+  .skyline svg{width:100%;height:100%}
+  .hero-arc{position:absolute;left:50%;top:270px;transform:translateX(-50%);width:940px;height:120px;
+    z-index:3;pointer-events:none;border-radius:50%;border-top:1px solid rgba(120,220,255,.18)}
+
+  /* ---- 三张平台图片入口 ---- */
+  .entry{position:absolute;top:130px;width:290px;z-index:16;border-radius:4px;overflow:hidden;
+    padding:0 0 14px;background:linear-gradient(180deg,rgba(8,34,60,.9),rgba(4,20,38,.95));
+    border:1px solid rgba(110,205,250,.32);
+    box-shadow:0 16px 44px rgba(0,8,20,.55);
+    transition:transform .26s cubic-bezier(.2,.9,.3,1.2),border-color .26s,box-shadow .26s}
+  .entry:hover{transform:translateY(-6px);border-color:rgba(140,230,255,.85);
+    box-shadow:0 20px 54px rgba(0,8,20,.65),0 0 30px rgba(79,216,255,.35)}
+  .entry.l{left:62px}
+  .entry.r{right:62px}
+  .entry.m{left:50%;margin-left:-145px;top:210px;padding:0;z-index:18}
+  .entry img{display:block;width:100%;height:auto;cursor:pointer}
+  .entry .btn{margin:14px auto 0;width:152px;height:34px;border-radius:17px;
+    display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+    font-size:13px;letter-spacing:2px;color:#f0fbff;
+    background:linear-gradient(180deg,#3a92d2 0%,#1b5f9c 100%);
+    border:1px solid rgba(170,235,255,.75);
+    box-shadow:0 0 14px rgba(79,216,255,.3),inset 0 1px 0 rgba(255,255,255,.25);
+    transition:.2s}
+  .entry:hover .btn{background:linear-gradient(180deg,#52a9e6 0%,#2370b3 100%);
+    border-color:rgba(210,248,255,.95);box-shadow:0 0 22px rgba(79,216,255,.5)}
+  .entry .btn::after{content:"›";font-size:19px;line-height:1;margin-top:-2px}
+  .entry.m::after{content:"";position:absolute;inset:-6px;border-radius:6px;pointer-events:none;
+    border:1px solid rgba(79,216,255,.16)}
+
+  /* ---- 模块区 ---- */
+  .sec-label{position:absolute;left:50%;top:580px;transform:translateX(-50%);z-index:14;
+    display:flex;align-items:center;gap:18px;white-space:nowrap}
+  .sec-label::before,.sec-label::after{content:"";width:120px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(110,205,250,.4))}
+  .sec-label::after{background:linear-gradient(90deg,rgba(110,205,250,.4),transparent)}
+  .sec-label span{font-size:14px;letter-spacing:4px;color:#c4ebff;font-weight:600}
+
+  .modules{position:absolute;left:48px;right:48px;top:616px;display:flex;gap:14px;z-index:16}
+  .card{position:relative;flex:1;height:212px;padding:20px 12px 16px;text-align:center;cursor:pointer;
+    border-radius:8px;background:linear-gradient(170deg,rgba(16,58,94,.82),rgba(5,24,42,.88));
+    border:1px solid rgba(110,205,250,.24);
+    box-shadow:inset 0 1px 0 rgba(180,240,255,.1),0 14px 34px rgba(0,8,20,.4);
+    transition:transform .26s cubic-bezier(.2,.9,.3,1.2),border-color .26s,box-shadow .26s}
+  .card:hover{transform:translateY(-8px);border-color:rgba(140,230,255,.75);
+    box-shadow:inset 0 1px 0 rgba(200,250,255,.2),0 22px 46px rgba(0,8,20,.55),0 0 26px rgba(79,216,255,.24)}
+  .card .ico{width:58px;height:58px;margin:4px auto 14px;display:grid;place-items:center;border-radius:50%;
+    background:radial-gradient(circle at 50% 34%,rgba(160,240,255,.34),rgba(28,110,170,.28) 58%,transparent 100%);
+    border:1px solid rgba(130,225,255,.34);box-shadow:0 0 18px rgba(79,216,255,.18);transition:.26s}
+  .card:hover .ico{box-shadow:0 0 30px rgba(79,216,255,.42);border-color:rgba(160,240,255,.7)}
+  .card .ico svg{width:31px;height:31px;filter:drop-shadow(0 0 7px rgba(120,225,255,.7))}
+  .card h3{font-size:16px;letter-spacing:1.5px;color:#e2f7ff;font-weight:600}
+  .card .desc{margin-top:10px;font-size:11px;line-height:1.7;color:#8fb6d4;height:38px;overflow:hidden}
+  .lock{display:none;position:absolute;left:12px;top:10px;font-size:10px;color:#d9a3a3;
+    padding:2px 6px;border:1px solid rgba(210,130,130,.35);border-radius:8px;background:rgba(120,40,40,.18)}
+
+  /* 高亮闪烁 */
+  @keyframes flashHL{
+    0%,100%{box-shadow:inset 0 1px 0 rgba(180,240,255,.1),0 14px 34px rgba(0,8,20,.4);
+      border-color:rgba(110,205,250,.24);transform:translateY(0)}
+    50%{box-shadow:0 0 44px rgba(79,216,255,.95),inset 0 0 26px rgba(79,216,255,.4);
+      border-color:#d6f8ff;transform:translateY(-10px)}
+  }
+  .card.flash{animation:flashHL .7s ease-in-out 3;z-index:22}
+  .card.flash .ico{box-shadow:0 0 34px rgba(79,216,255,.6);border-color:rgba(190,245,255,.8)}
+
+  /* 无权限 */
+  .card.disabled{cursor:not-allowed;filter:saturate(.25)}
+  .card.disabled .ico{background:radial-gradient(circle,rgba(120,150,170,.18),transparent 70%);
+    border-color:rgba(130,160,180,.3);box-shadow:none}
+  .card.disabled .ico svg{filter:none;opacity:.5}
+  .card.disabled h3{color:#91a8b7}
+  .card.disabled .desc{color:#6d8798}
+  .card.disabled:hover{transform:none;border-color:rgba(130,160,180,.4);box-shadow:0 12px 28px rgba(0,8,20,.35)}
+  .card.disabled .lock{display:block}
+
+  /* 平台入口无权限：仅"进入系统"按钮置灰，图片卡保持可点 */
+  .entry .btn.disabled{color:#8ba3b3;background:rgba(90,115,135,.2);
+    border-color:rgba(130,160,180,.32);box-shadow:none;cursor:not-allowed}
+  .entry .btn.disabled::after{opacity:.5}
+  .entry:hover .btn.disabled{background:rgba(90,115,135,.2);
+    border-color:rgba(130,160,180,.32);box-shadow:none}
+
+  /* ---- 底部 ---- */
+  .ghost{position:absolute;right:48px;bottom:24px;height:30px;padding:0 14px;border-radius:15px;
+    font-size:11.5px;letter-spacing:.5px;cursor:pointer;color:#7fb2cd;
+    background:rgba(8,30,52,.6);border:1px solid rgba(96,178,225,.2);transition:.2s;font-family:inherit;z-index:30}
+  .ghost:hover{color:#d6f4ff;border-color:rgba(120,220,255,.5)}
+  .ghost.on{color:#d6f4ff;border-color:rgba(120,220,255,.6);background:rgba(24,74,110,.7)}
+
+  .toast{position:absolute;left:50%;bottom:30px;transform:translate(-50%,14px);z-index:50;
+    display:flex;align-items:center;gap:10px;height:42px;padding:0 20px;border-radius:4px;
+    background:linear-gradient(180deg,rgba(10,42,70,.98),rgba(6,26,44,.98));
+    border:1px solid rgba(96,200,240,.45);box-shadow:0 14px 36px rgba(0,6,16,.7),0 0 24px rgba(79,216,255,.18);
+    font-size:12.5px;color:#c9ecff;letter-spacing:.5px;opacity:0;visibility:hidden;transition:.24s;white-space:nowrap}
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .toast .dot{width:7px;height:7px;border-radius:50%;background:#4fd8ff;box-shadow:0 0 10px #4fd8ff;
+    animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div class="stage" id="stage">
+
+    <div class="bg-glow"></div>
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+    <div class="bg-vignette"></div>
+
+    <!-- 顶栏 -->
+    <div class="topbar">
+      <div class="brand">
+        <img class="logo" src="geoai-logo.png" alt="GEOAI 中科云图">
+        <div class="co">中科云图</div>
+        <div class="sep"></div>
+        <div class="name">全球领先的低空无人系统与智能服务提供商</div>
+      </div>
+      <div class="tools">
+        <div class="user" id="user">
+          <div class="name">黄紫莹</div>
+          <div class="caret"></div>
+          <div class="menu">
+            <a href="login.html">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 标题 -->
+    <div class="hero-title">
+      <h1>低空服务综合管理平台</h1>
+      <div class="tagline">双网一模筑基，全域遥感监测，飞行科学调度，模型智能研判，赋能低空产业</div>
+    </div>
+
+    <!-- 城市剪影 -->
+    <div class="hero-arc"></div>
+    <div class="skyline">
+      <svg viewBox="0 0 900 220" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2f9fd8" stop-opacity=".5"/>
+            <stop offset="100%" stop-color="#0a2c4c" stop-opacity=".9"/>
+          </linearGradient>
+          <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#041527" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#041527" stop-opacity=".92"/>
+          </linearGradient>
+          <radialGradient id="cityGlow" cx="50%" cy="100%" r="70%">
+            <stop offset="0%" stop-color="#3fb6ff" stop-opacity=".26"/>
+            <stop offset="100%" stop-color="#3fb6ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="450" cy="196" rx="430" ry="90" fill="url(#cityGlow)"/>
+        <g fill="url(#skyB)" stroke="#5fc8f5" stroke-opacity=".35" stroke-width="1">
+          <rect x="120" y="142" width="34" height="62"/><rect x="160" y="120" width="26" height="84"/>
+          <rect x="192" y="150" width="42" height="54"/><rect x="242" y="100" width="30" height="104"/>
+          <rect x="280" y="132" width="38" height="72"/><rect x="326" y="76" width="24" height="128"/>
+          <rect x="356" y="112" width="36" height="92"/><rect x="400" y="52" width="30" height="152"/>
+          <rect x="438" y="92" width="26" height="112"/><rect x="472" y="124" width="40" height="80"/>
+          <rect x="520" y="66" width="28" height="138"/><rect x="556" y="110" width="36" height="94"/>
+          <rect x="600" y="138" width="30" height="66"/><rect x="638" y="96" width="26" height="108"/>
+          <rect x="672" y="130" width="42" height="74"/><rect x="722" y="112" width="28" height="92"/>
+          <rect x="758" y="146" width="34" height="58"/>
+        </g>
+        <g fill="#a6efff" fill-opacity=".38">
+          <rect x="405" y="62" width="3" height="3"/><rect x="414" y="76" width="3" height="3"/>
+          <rect x="332" y="88" width="3" height="3"/><rect x="526" y="78" width="3" height="3"/>
+          <rect x="247" y="114" width="3" height="3"/><rect x="644" y="108" width="3" height="3"/>
+          <rect x="167" y="132" width="3" height="3"/><rect x="728" y="126" width="3" height="3"/>
+        </g>
+        <g fill="none" stroke="#7fe6ff" stroke-opacity=".5" stroke-width="1.2">
+          <path d="M400 52 400 24M400 24 386 14M400 24 414 14"/>
+          <path d="M520 66 520 40M520 40 508 32M520 40 532 32"/>
+          <path d="M326 76 326 54M326 54 316 46M326 54 336 46"/>
+        </g>
+        <g fill="none" stroke="#c9f7ff" stroke-opacity=".85" stroke-width="1.5">
+          <g transform="translate(238 92) rotate(-10)">
+            <path d="M-14 0h7M7 0h7M0-3v6"/><circle cx="-17" cy="0" r="4"/><circle cx="17" cy="0" r="4"/>
+            <path d="M-6 0h12" stroke-width="2"/>
+          </g>
+          <g transform="translate(690 88) rotate(12)">
+            <path d="M-12 0h6M6 0h6M0-2.5v5"/><circle cx="-15" cy="0" r="3.4"/><circle cx="15" cy="0" r="3.4"/>
+            <path d="M-5 0h10" stroke-width="1.8"/>
+          </g>
+        </g>
+        <g fill="none" stroke="#7fe6ff" stroke-opacity=".38" stroke-dasharray="3 8">
+          <path d="M252 96C350 42 550 42 676 94"/>
+        </g>
+        <rect x="0" y="180" width="900" height="40" fill="url(#skyFade)"/>
+      </svg>
+    </div>
+
+    <!-- 三张平台图片入口 -->
+    <div class="entry l" id="entryRemote">
+      <img id="imgRemote" src="remote-sensing.png" alt="低空遥感网">
+      <div class="btn" id="btnRemote">进入系统</div>
+    </div>
+
+    <div class="entry m" id="entryModel">
+      <img id="imgModel" src="llm.png" alt="低空大模型">
+    </div>
+
+    <div class="entry r" id="entryRoute">
+      <img id="imgRoute" src="air-route.png" alt="低空航路网">
+      <div class="btn" id="btnRoute">进入系统</div>
+    </div>
+
+    <!-- 模块 -->
+    <div class="sec-label"><span>核心模块入口</span></div>
+    <div class="modules" id="modules">
+
+      <div class="card" data-name="飞行调度" data-target="天网平台 - 指挥调度">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><path d="M12 3.4l2 4.1 4.6.7-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5L5.4 8.2l4.6-.7z"/><path d="M7 20.5h10"/></svg></div>
+        <h3>飞行调度</h3><div class="desc">实时飞行监控<br>调度指挥与处置</div>
+      </div>
+
+      <div class="card" data-name="任务管理" data-target="天网平台 - 任务管理">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><path d="M5 18.5c4-1 3.5-6 8-7s4-4.5 6-5"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="6.5" r="1.8"/><path d="M13.4 12.2l2.6 1.2 1.3-2.7"/></svg></div>
+        <h3>任务管理</h3><div class="desc">飞行任务创建、编辑<br>任务下发与全流程管理</div>
+      </div>
+
+      <div class="card" data-name="工单管理" data-target="天网平台 - 工单管理">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3>工单管理</h3><div class="desc">工单派发与跟踪<br>处置结果闭环管理</div>
+      </div>
+
+      <div class="card" data-name="线索处置" data-target="天网平台 - 线索处置">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M11 8v6M8 11h6"/></svg></div>
+        <h3>线索处置</h3><div class="desc">线索智能分析<br>与问题核查处置</div>
+      </div>
+
+      <div class="card" data-name="空域侦测" data-target="驭空平台 - 侦测">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 4.8v2M12 17.2v2M4.8 12h2M17.2 12h2"/></svg></div>
+        <h3>空域侦测</h3><div class="desc">空域态势实时侦测<br>异常风险预警</div>
+      </div>
+
+      <div class="card" data-name="空域网格" data-target="驭空平台 - 网格">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><path d="M12 3.2l7.4 4.2v9.2L12 20.8 4.6 16.6V7.4z"/><path d="M12 3.2v17.6M4.6 7.4l14.8 9.2M19.4 7.4 4.6 16.6"/></svg></div>
+        <h3>空域网格</h3><div class="desc">空域网格化管理<br>资源规划与分析</div>
+      </div>
+
+      <div class="card" data-name="低空航路" data-target="驭空平台 - 航路">
+        <span class="lock">无权限</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#d9faff" stroke-width="1.4"><path d="M3 18c4-1 4.5-10 9-10 3.5 0 4 6 9 4"/><circle cx="3" cy="18" r="1.6"/><circle cx="21" cy="12" r="1.6"/><path d="M9 8h6"/></svg></div>
+        <h3>低空航路</h3><div class="desc">航路航线规划<br>空中道路网络管理</div>
+      </div>
+
+    </div>
+
+    <button class="ghost" id="demoBtn">演示：无权限置灰</button>
+    <div class="toast" id="toast"><span class="dot"></span><span id="toastTxt"></span></div>
+  </div>
+</div>
+
+<script>
+  function fit(){
+    var s = Math.min(innerWidth/1600, innerHeight/900);
+    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  (function(){
+    var html = '';
+    for(var i=0;i<56;i++){
+      html += '<i style="left:'+(Math.random()*100).toFixed(2)+'%;top:'+(Math.random()*62).toFixed(2)+'%;animation-delay:'+(Math.random()*6).toFixed(1)+'s"></i>';
+    }
+    document.getElementById('particles').innerHTML = html;
+  })();
+
+  document.getElementById('user').onclick = function(e){
+    e.stopPropagation(); this.classList.toggle('open');
+  };
+  document.addEventListener('click', function(){
+    document.getElementById('user').classList.remove('open');
+  });
+
+  var toast = document.getElementById('toast'), toastTxt = document.getElementById('toastTxt'), timer;
+  function showToast(txt){
+    toastTxt.textContent = txt;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+
+  /* 高亮闪烁指定模块 */
+  var flashTimer;
+  function flashModules(names, msg){
+    var cards = document.querySelectorAll('#modules .card');
+    cards.forEach(function(c){ c.classList.remove('flash'); });
+    void document.getElementById('stage').offsetWidth;
+    cards.forEach(function(c){
+      if(names.indexOf(c.dataset.name) >= 0){ c.classList.add('flash'); }
+    });
+    showToast(msg);
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function(){
+      cards.forEach(function(c){ c.classList.remove('flash'); });
+    }, 2300);
+  }
+
+  /* 点击图片：高亮对应模块 */
+  document.getElementById('imgRemote').onclick = function(){
+    flashModules(['飞行调度','任务管理','工单管理','线索处置'],
+      '低空遥感网 · 已高亮：飞行调度、任务管理、工单管理、线索处置');
+  };
+  document.getElementById('imgRoute').onclick = function(){
+    flashModules(['空域侦测','空域网格','低空航路'],
+      '低空航路网 · 已高亮：空域侦测、空域网格、低空航路');
+  };
+  document.getElementById('imgModel').onclick = function(){
+    flashModules(['飞行调度','线索处置'],
+      '低空大模型 · 已高亮：飞行调度、线索处置');
+  };
+
+  /* 点击按钮：进入对应系统首页 */
+  document.getElementById('btnRemote').onclick = function(e){
+    e.stopPropagation();
+    showToast('正在进入 中科天网无人机综合管理云平台 · 驾驶舱 …（免二次认证）');
+    window.open('redirect-uos.html', '_blank');
+  };
+  document.getElementById('btnRoute').onclick = function(e){
+    e.stopPropagation();
+    if(document.getElementById('btnRoute').classList.contains('disabled')){
+      showToast('您暂无驭空平台访问权限，请联系管理员开通');
+      return;
+    }
+    showToast('正在进入 中科驭空低空资源规划管理平台 · 监控首页 …（映射票据自动登录）');
+    window.open('redirect-yukong.html', '_blank');
+  };
+
+  /* 模块卡片 */
+  document.querySelectorAll('#modules .card').forEach(function(c){
+    c.onclick = function(){
+      if(c.classList.contains('disabled')){
+        showToast('您暂无「' + c.dataset.name + '」访问权限，请联系管理员开通');
+        return;
+      }
+      showToast('正在进入 ' + c.dataset.target + ' …（新标签页打开，已登录免二次认证）');
+    };
+  });
+
+  /* 演示：无驭空平台权限场景（入口卡按钮置灰 + 三个驭空模块置灰） */
+  function setYukongDisabled(on){
+    document.getElementById('btnRoute').classList.toggle('disabled', on);
+    document.querySelectorAll('#modules .card').forEach(function(c){
+      if(['空域侦测','空域网格','低空航路'].indexOf(c.dataset.name) >= 0){
+        c.classList.toggle('disabled', on);
+      }
+    });
+  }
+  document.getElementById('demoBtn').onclick = function(){
+    var on = !document.getElementById('btnRoute').classList.contains('disabled');
+    setYukongDisabled(on);
+    this.classList.toggle('on', on);
+    this.textContent = on ? '恢复：全部可用' : '演示：无驭空权限';
+    if(on) showToast('演示：无驭空平台权限 —— 航路网"进入系统"按钮与空域侦测/空域网格/低空航路已置灰');
+  };
+  if(location.hash === '#locked'){ document.getElementById('demoBtn').click(); }
+  /* 演示入口：#flashRemote / #flashRoute / #flashModel 直接查看模块高亮 */
+  if(location.hash === '#flashRemote'){ document.getElementById('imgRemote').click(); }
+  if(location.hash === '#flashRoute'){ document.getElementById('imgRoute').click(); }
+  if(location.hash === '#flashModel'){ document.getElementById('imgModel').click(); }
+</script>
+</body>
+</html>
