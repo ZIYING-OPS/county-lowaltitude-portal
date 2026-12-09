@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>低空服务综合管理平台 · 登录</title>
+<style>
+  :root{
+    --cyan:#4fd8ff;
+    --cyan-bright:#9ef0ff;
+    --text:#dff4ff;
+    --text-2:#8fb6d4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#01060f;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--text);-webkit-font-smoothing:antialiased}
+  #viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{width:1600px;height:900px;position:relative;overflow:hidden;transform-origin:center center;
+    background:radial-gradient(1100px 720px at 50% 42%, #0a3d6a 0%, #072744 38%, #041329 68%, #010710 100%)}
+
+  /* ---------- 背景 ---------- */
+  .rain{position:absolute;inset:0;overflow:hidden;opacity:.32}
+  .rain .col{position:absolute;top:-40%;font-family:Menlo,monospace;font-size:11px;line-height:19px;
+    color:rgba(90,205,245,.55);white-space:pre;animation:fall linear infinite}
+  @keyframes fall{from{transform:translateY(-10%)}to{transform:translateY(120%)}}
+  .bg-vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 92% at 50% 42%,transparent 42%,rgba(0,4,10,.78) 100%)}
+  .particles{position:absolute;inset:0;opacity:.6}
+  .particles i{position:absolute;width:2px;height:2px;border-radius:50%;background:#9fe9ff;
+    box-shadow:0 0 7px 1px rgba(120,220,255,.6);animation:twinkle 6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.12}50%{opacity:.8}}
+  .bg-grid{position:absolute;left:-20%;right:-20%;bottom:-16%;height:56%;
+    background-image:linear-gradient(rgba(90,190,255,.11) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(90,190,255,.11) 1px,transparent 1px);
+    background-size:60px 60px;transform:perspective(720px) rotateX(70deg);
+    -webkit-mask-image:radial-gradient(closest-side at 50% 40%,#000 12%,transparent 76%);
+            mask-image:radial-gradient(closest-side at 50% 40%,#000 12%,transparent 76%);opacity:.65}
+
+  /* 城市剪影 */
+  .city{position:absolute;left:0;right:0;bottom:0;height:300px;z-index:1;pointer-events:none}
+  .city svg{width:100%;height:100%}
+
+  /* 无人机探照光锥 */
+  .beams{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .beam{position:absolute;width:300px;height:430px;bottom:70px;
+    background:linear-gradient(180deg,rgba(120,225,255,.02),rgba(110,215,255,.16) 62%,rgba(90,200,255,.03));
+    clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);filter:blur(9px);opacity:.75}
+
+  /* 无人机 */
+  .drones{position:absolute;inset:0;z-index:5;pointer-events:none}
+  .drone{position:absolute;animation:hover 8s ease-in-out infinite}
+  @keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* 散布的发光功能图标 */
+  .icons{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .ic{position:absolute;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 45%,rgba(15,80,120,.85),rgba(4,26,46,.9));
+    border:1px solid rgba(110,220,255,.45);box-shadow:0 0 18px rgba(79,216,255,.35),inset 0 0 12px rgba(79,216,255,.18)}
+  .ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(110,220,255,.14)}
+  .ic svg{width:24px;height:24px}
+
+  /* ---------- 语言切换 ---------- */
+  .lang{position:absolute;right:48px;top:34px;display:flex;align-items:center;gap:14px;
+    font-size:12px;color:#6ea9c8;z-index:12;letter-spacing:.5px}
+  .lang b{color:#a9e6ff;font-weight:500}
+  .lang i{width:1px;height:12px;background:rgba(120,200,240,.3)}
+
+  /* ---------- 登录框 ---------- */
+  .login-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:430px;padding:38px 40px 34px;z-index:20;border-radius:4px;
+    background:linear-gradient(170deg,rgba(9,38,64,.94),rgba(4,20,36,.96));
+    border:1px solid rgba(110,210,255,.34);
+    box-shadow:0 40px 100px rgba(0,4,12,.8),0 0 50px rgba(46,168,255,.12),inset 0 1px 0 rgba(180,240,255,.12)}
+  .edge{position:absolute;width:26px;height:26px;pointer-events:none}
+  .edge.a{left:-1px;top:-1px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+  .edge.b{right:-1px;top:-1px;border-right:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+  .edge.c{left:-1px;bottom:-1px;border-left:2px solid var(--cyan);border-bottom:2px solid var(--cyan)}
+  .edge.d{right:-1px;bottom:-1px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan)}
+  .login-box h1{text-align:center;font-size:22px;font-weight:700;letter-spacing:2px;
+    color:#8ce9ff;text-shadow:0 0 18px rgba(79,216,255,.65),0 0 40px rgba(79,216,255,.3)}
+
+  .form{margin-top:34px}
+  .field{position:relative;margin-bottom:16px}
+  .field .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.8}
+  .field input{width:100%;height:44px;padding:0 14px 0 40px;border-radius:3px;
+    background:rgba(3,18,32,.82);border:1px solid rgba(96,178,225,.26);
+    color:#e8f8ff;font-size:13px;letter-spacing:.4px;outline:none;transition:.2s;font-family:inherit}
+  .field input::placeholder{color:#5d829a}
+  .field input:focus{border-color:rgba(79,216,255,.65);background:rgba(5,26,44,.92);
+    box-shadow:0 0 0 3px rgba(79,216,255,.08)}
+  .field.code input{padding-right:132px}
+  .send{position:absolute;right:4px;top:4px;height:36px;padding:0 12px;border-radius:3px;cursor:pointer;
+    font-size:11.5px;letter-spacing:.5px;color:#bff0ff;font-family:inherit;
+    background:linear-gradient(180deg,rgba(32,108,160,.9),rgba(16,66,108,.9));
+    border:1px solid rgba(120,215,255,.45);transition:.2s}
+  .send:hover{color:#fff;border-color:rgba(180,240,255,.8)}
+  .send:disabled{opacity:.55;cursor:default}
+  .submit{width:100%;height:44px;margin-top:8px;border:0;border-radius:3px;cursor:pointer;
+    font-size:14px;letter-spacing:5px;color:#032030;font-weight:600;font-family:inherit;
+    background:linear-gradient(180deg,#69c9f0,#2b8fc9 60%,#1c6fa8);
+    box-shadow:0 8px 26px rgba(31,150,210,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:.2s}
+  .submit:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(47,180,240,.5)}
+  .err{margin-top:12px;height:16px;text-align:center;font-size:12px;color:#ff9292;
+    opacity:0;transition:.2s}
+  .err.show{opacity:1}
+  .tips{margin-top:10px;text-align:center;font-size:11px;color:#638ba3;letter-spacing:.5px}
+
+  /* ---------- 版本 ---------- */
+  .version{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:11px;
+    color:#4b7089;letter-spacing:1.5px;z-index:12}
+
+  /* ---------- 演示提示 ---------- */
+  .demo{position:absolute;left:48px;bottom:20px;font-size:11px;color:#547b92;z-index:12;letter-spacing:.5px}
+  .demo b{color:#7fc8e6;font-weight:500}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div class="stage" id="stage">
+
+    <!-- 数字雨 -->
+    <div class="rain" id="rain"></div>
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- 光锥 -->
+    <div class="beams">
+      <div class="beam" style="left:90px;transform:rotate(16deg)"></div>
+      <div class="beam" style="right:70px;transform:rotate(-16deg)"></div>
+    </div>
+
+    <!-- 城市 -->
+    <div class="city">
+      <svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="cityB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c90c8" stop-opacity=".34"/>
+            <stop offset="100%" stop-color="#062238" stop-opacity=".95"/>
+          </linearGradient>
+          <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#041527" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#041527" stop-opacity=".75"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#cityB)" stroke="#5fc8f5" stroke-opacity=".22" stroke-width="1">
+          <rect x="20" y="188" width="44" height="112"/><rect x="72" y="150" width="34" height="150"/>
+          <rect x="114" y="204" width="52" height="96"/><rect x="176" y="120" width="38" height="180"/>
+          <rect x="222" y="168" width="46" height="132"/><rect x="278" y="92" width="30" height="208"/>
+          <rect x="318" y="142" width="48" height="158"/><rect x="374" y="196" width="36" height="104"/>
+          <rect x="420" y="112" width="40" height="188"/><rect x="470" y="158" width="54" height="142"/>
+          <rect x="534" y="74" width="34" height="226"/><rect x="578" y="134" width="46" height="166"/>
+          <rect x="634" y="182" width="38" height="118"/><rect x="682" y="106" width="42" height="194"/>
+          <rect x="734" y="156" width="50" height="144"/><rect x="794" y="88" width="36" height="212"/>
+          <rect x="840" y="144" width="46" height="156"/><rect x="896" y="190" width="40" height="110"/>
+          <rect x="946" y="126" width="38" height="174"/><rect x="994" y="96" width="44" height="204"/>
+          <rect x="1048" y="160" width="34" height="140"/><rect x="1092" y="118" width="50" height="182"/>
+          <rect x="1152" y="176" width="40" height="124"/><rect x="1202" y="88" width="36" height="212"/>
+          <rect x="1248" y="140" width="48" height="160"/><rect x="1306" y="190" width="38" height="110"/>
+          <rect x="1354" y="120" width="44" height="180"/><rect x="1408" y="164" width="36" height="136"/>
+          <rect x="1454" y="104" width="42" height="196"/><rect x="1506" y="182" width="50" height="118"/>
+        </g>
+        <g fill="#a6efff" fill-opacity=".3">
+          <rect x="286" y="104" width="3" height="3"/><rect x="542" y="86" width="3" height="3"/>
+          <rect x="802" y="100" width="3" height="3"/><rect x="1002" y="108" width="3" height="3"/>
+          <rect x="1210" y="100" width="3" height="3"/><rect x="1462" y="116" width="3" height="3"/>
+          <rect x="184" y="132" width="3" height="3"/><rect x="690" y="118" width="3" height="3"/>
+        </g>
+        <rect x="0" y="240" width="1600" height="60" fill="url(#fade)"/>
+      </svg>
+    </div>
+
+    <!-- 无人机 -->
+    <div class="drones">
+      <svg class="drone" style="left:100px;top:560px;width:150px;height:90px" viewBox="0 0 150 90" fill="none" stroke="#cdf6ff" stroke-opacity=".9" stroke-width="2">
+        <g transform="translate(75 45)">
+          <path d="M-52 0h22M30 0h22"/><circle cx="-60" cy="0" r="15"/><circle cx="60" cy="0" r="15"/>
+          <path d="M-45 0  -18 -6M45 0 18 -6"/><rect x="-22" y="-8" width="44" height="16" rx="6"/>
+          <circle cx="0" cy="0" r="4" fill="#9ef0ff"/>
+        </g>
+      </svg>
+      <svg class="drone" style="right:90px;top:520px;width:130px;height:80px;animation-delay:-3s" viewBox="0 0 150 90" fill="none" stroke="#cdf6ff" stroke-opacity=".88" stroke-width="2">
+        <g transform="translate(75 45)">
+          <path d="M-52 0h22M30 0h22"/><circle cx="-60" cy="0" r="15"/><circle cx="60" cy="0" r="15"/>
+          <path d="M-45 0 -18 -6M45 0 18 -6"/><rect x="-22" y="-8" width="44" height="16" rx="6"/>
+          <circle cx="0" cy="0" r="4" fill="#9ef0ff"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 发光功能图标 -->
+    <div class="icons">
+      <div class="ic" style="left:52px;top:600px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><path d="M12 3.2l7.4 4.2v9.2L12 20.8 4.6 16.6V7.4z"/><path d="M12 3.2v17.6M4.6 7.4l14.8 9.2"/></svg></div>
+      <div class="ic" style="left:262px;top:690px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+      <div class="ic" style="left:418px;top:586px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><path d="M5 18.5c4-1 3.5-6 8-7s4-4.5 6-5"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="6.5" r="1.8"/></svg></div>
+      <div class="ic" style="right:460px;top:700px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/></svg></div>
+      <div class="ic" style="right:250px;top:606px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><path d="M12 3.4l2 4.1 4.6.7-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5L5.4 8.2l4.6-.7z"/></svg></div>
+      <div class="ic" style="right:48px;top:680px"><svg viewBox="0 0 24 24" fill="none" stroke="#8ce9ff" stroke-width="1.5"><circle cx="12" cy="12" r="7.2"/><path d="M12 5v7l4 3"/></svg></div>
+    </div>
+
+    <div class="bg-vignette"></div>
+
+    <!-- 语言切换 -->
+    <div class="lang"><span>简体中文</span><i></i><span>English</span></div>
+
+    <!-- 登录框 -->
+    <div class="login-box">
+      <span class="edge a"></span><span class="edge b"></span>
+      <span class="edge c"></span><span class="edge d"></span>
+      <h1>低空服务综合管理平台</h1>
+
+      <form class="form" id="loginForm" autocomplete="off">
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#7fc8e6" stroke-width="1.5">
+            <circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>
+          </svg>
+          <input id="account" type="text" placeholder="请输入账号" value="admin_xf">
+        </div>
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#7fc8e6" stroke-width="1.5">
+            <rect x="4.5" y="10" width="15" height="9.5" rx="1.6"/><path d="M8 10V7.6a4 4 0 018 0V10"/>
+          </svg>
+          <input id="password" type="password" placeholder="请输入密码" value="123456">
+        </div>
+        <div class="field code">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#7fc8e6" stroke-width="1.5">
+            <rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 10h5M7 14h3M15 10h2M15 14h2"/>
+          </svg>
+          <input id="vcode" type="text" placeholder="请输入验证码">
+          <button class="send" type="button" id="sendBtn">发送验证码</button>
+        </div>
+        <button class="submit" type="submit" id="submitBtn">登录系统</button>
+        <div class="err" id="err">请输入账号、密码和验证码</div>
+        <div class="tips">请使用 UOS 平台账号登录 · 一个账号通行全部业务</div>
+      </form>
+    </div>
+
+    <div class="version">系统版本 v4.5.0</div>
+    <div class="demo">设计稿演示：<b>任意账号密码与验证码均可登录</b></div>
+  </div>
+</div>
+
+<script>
+  function fit(){
+    var s = Math.min(innerWidth/1600, innerHeight/900);
+    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  /* 数字雨 */
+  (function(){
+    var box = document.getElementById('rain'), html = '', chars = '01geomAI低空遥感航路';
+    for(var i=0;i<32;i++){
+      var len = 12 + Math.floor(Math.random()*22), txt = '';
+      for(var j=0;j<len;j++) txt += chars[Math.floor(Math.random()*chars.length)] + '\n';
+      html += '<div class="col" style="left:'+(i*3.2)+'%;animation-duration:'+
+              (9+Math.random()*13).toFixed(1)+'s;animation-delay:-'+(Math.random()*15).toFixed(1)+'s">'+txt+'</div>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* 星点 */
+  (function(){
+    var box = document.getElementById('particles'), html = '';
+    for(var i=0;i<60;i++){
+      html += '<i style="left:'+(Math.random()*100).toFixed(2)+'%;top:'+(Math.random()*72).toFixed(2)+
+              '%;animation-delay:'+(Math.random()*6).toFixed(1)+'s"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* 发送验证码（演示） */
+  var sendBtn = document.getElementById('sendBtn'), cd;
+  sendBtn.onclick = function(){
+    var n = 60;
+    this.disabled = true;
+    cd = setInterval(function(){
+      sendBtn.textContent = n + 's 后重发';
+      if(--n < 0){ clearInterval(cd); sendBtn.disabled = false; sendBtn.textContent = '发送验证码'; }
+    }, 1000);
+  };
+
+  /* 登录 */
+  document.getElementById('loginForm').onsubmit = function(e){
+    e.preventDefault();
+    var a = document.getElementById('account').value.trim();
+    var p = document.getElementById('password').value.trim();
+    var c = document.getElementById('vcode').value.trim();
+    var err = document.getElementById('err');
+    if(!a || !p || !c){ err.textContent = '请输入账号、密码和验证码'; err.classList.add('show'); return; }
+    err.classList.remove('show');
+    location.href = 'portal.html';
+  };
+</script>
+</body>
+</html>
